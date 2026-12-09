@@ -205,6 +205,7 @@ lib/
 db/schema.ts                         Drizzle `lead` table
 tests/sentry-scrub.test.ts           Vitest coverage for the scrubber (both directions)
 tests/inbox-contract.test.ts         Vitest coverage for the Inbox contract guards
+tests/lead-upsert.test.ts            A repeat submission clears sent_to_inbox_at until it is delivered
 scripts/
   validate-env.ts                    eager build-time check (Zod)
   build-ebook.tsx                    renders the PDF to app/ebooks/foundations-3-page.pdf

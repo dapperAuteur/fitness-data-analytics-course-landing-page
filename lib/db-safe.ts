@@ -15,6 +15,10 @@ export async function upsertLead(input: NewLead): Promise<Lead> {
           experienceLevel: input.experienceLevel,
           ip: input.ip ?? null,
           userAgent: input.userAgent ?? null,
+          // A repeat submission is a new send to the Inbox. Clear the marker so the row says
+          // "sent" only once THIS submission is delivered (markSentToInbox stamps it again);
+          // otherwise a refused resubmission would hide behind the first send's timestamp.
+          sentToInboxAt: null,
         },
       })
       .returning();

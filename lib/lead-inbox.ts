@@ -27,7 +27,9 @@ export function leadToInbox(lead: LeadForInbox): InboxPostInput {
  * Send one saved lead to the WitUS Inbox and keep the lead row honest about it: `markSent()`
  * stamps `lead.sent_to_inbox_at` only when the Inbox answered ok with an id. A refusal is
  * logged by postToInbox with form type and HTTP status only, and the row stays NULL so it can
- * be listed (`SELECT id, received_at FROM lead WHERE sent_to_inbox_at IS NULL`). A 4xx is
+ * be listed (`SELECT id, received_at FROM lead WHERE sent_to_inbox_at IS NULL`). A repeat
+ * submission from the same email clears the marker first (upsertLead), so the row describes the
+ * latest send, not the first one. A 4xx is
  * permanent (the same body gets the same answer), so nothing retries it.
  *
  * Runs inside `after()` in app/actions.ts. Never throws: postToInbox catches network errors and
