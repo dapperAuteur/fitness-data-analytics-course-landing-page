@@ -189,6 +189,9 @@ lib/
   db-safe.ts                         PII-safe upsertLead + delivery markers
   recaptcha.ts                       Google siteverify wrapper (dev-log fallback)
   inbox.ts                           HMAC-signed POST to witus-inbox (after()-friendly)
+  inbox-contract.ts                  The Inbox's field limits + toInboxContract shaping
+  lead-fields.ts                     Lead name/email rules shared by the form and the action
+  lead-inbox.ts                      The lead's Inbox body (no IP, no user agent) + sent marker
   ebook.ts                           jose-based sign/verify/buildEbookUrl — CURRENTLY UNUSED.
                                       Dead code from the pre-2026-06-16 gated design; the
                                       downloads are deliberately free and ungated now. Keep or
@@ -201,6 +204,7 @@ lib/
     events.ts                        per-app taxonomy + the app slug
 db/schema.ts                         Drizzle `lead` table
 tests/sentry-scrub.test.ts           Vitest coverage for the scrubber (both directions)
+tests/inbox-contract.test.ts         Vitest coverage for the Inbox contract guards
 scripts/
   validate-env.ts                    eager build-time check (Zod)
   build-ebook.tsx                    renders the PDF to app/ebooks/foundations-3-page.pdf

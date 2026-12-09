@@ -8,10 +8,13 @@ import { z } from "zod";
 import { submitLead } from "@/app/actions";
 import { capture } from "@/lib/analytics/capture";
 import { EVENTS } from "@/lib/analytics/events";
+import { leadEmail, leadName } from "@/lib/lead-fields";
 
+// Same name and email rules as the server action (lib/lead-fields.ts), so the visitor sees the
+// problem here instead of after a round trip.
 const LeadFormSchema = z.object({
-  email: z.string().email("Enter a valid email."),
-  name: z.string().min(1, "Name is required.").max(120),
+  email: leadEmail,
+  name: leadName,
   experienceLevel: z.enum(["beginner", "intermediate", "advanced"]),
 });
 

@@ -6,11 +6,14 @@ import { after } from "next/server";
 import { z } from "zod";
 import { upsertLead, markSentToInbox } from "@/lib/db-safe";
 import { verifyRecaptcha } from "@/lib/recaptcha";
-import { postToInbox } from "@/lib/inbox";
+import { deliverLeadToInbox } from "@/lib/lead-inbox";
+import { leadEmail, leadName } from "@/lib/lead-fields";
 
+// Name and email use the shared rules in lib/lead-fields.ts: the WitUS Inbox's own email rule,
+// and a name trimmed before its required check, so nothing saved here is refused or blank there.
 const LeadSchema = z.object({
-  email: z.string().email().max(255),
-  name: z.string().min(1).max(120),
+  email: leadEmail,
+  name: leadName,
   experienceLevel: z.enum(["beginner", "intermediate", "advanced"]),
   token: z.string().optional(),
 });
@@ -34,7 +37,13 @@ export async function submitLead(
 ): Promise<{ ok: false; error: string; reason: SubmitLeadFailure }> {
   const parsed = LeadSchema.safeParse(input);
   if (!parsed.success) {
-    return { ok: false, error: "Please check the form and try again.", reason: "validation" };
+    // Name the field when it is the email or name, so the visitor knows what to fix.
+    const fieldIssue = parsed.error.issues.find((i) => i.path[0] === "email" || i.path[0] === "name");
+    return {
+      ok: false,
+      error: fieldIssue?.message ?? "Please check the form and try again.",
+      reason: "validation",
+    };
   }
 
   const headerList = await headers();
@@ -68,24 +77,8 @@ export async function submitLead(
     };
   }
 
-  after(async () => {
-    const result = await postToInbox({
-      formType: "course-lead",
-      submitterEmail: lead.email,
-      submitterName: lead.name,
-      priority: "high",
-      payload: {
-        experience_level: lead.experienceLevel,
-        ip: lead.ip,
-        user_agent: lead.userAgent,
-        received_at: lead.receivedAt,
-        intent: "notify-on-enrollment",
-      },
-    });
-    if (result.ok && result.id) {
-      await markSentToInbox(lead.id);
-    }
-  });
+  // The Inbox gets the lead without the visitor's IP or user agent (lib/lead-inbox.ts).
+  after(() => deliverLeadToInbox(lead, { markSent: () => markSentToInbox(lead.id) }));
 
   redirect(`/thanks?email=${encodeURIComponent(lead.email)}`);
 }
