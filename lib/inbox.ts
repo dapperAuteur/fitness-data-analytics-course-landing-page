@@ -1,24 +1,22 @@
 import { createHmac } from "node:crypto";
+import { toInboxContract, type InboxPriority, type InboxSubmission } from "./inbox-contract";
 
 // HMAC-signed POST to inbox.witus.online/api/ingest. Modeled after
 // witus/lib/inbox-sender.ts:48-78. Three rules from that reference:
 //   1. Sign the exact bytes you send. Don't re-serialize JSON between hashing + POSTing.
 //   2. Don't block the user-facing response — caller invokes via after().
 //   3. Log at most source, form_type, and HTTP status. Never log body / secret / signature.
+// Every body goes through `toInboxContract` (lib/inbox-contract.ts) before it is signed, so a
+// blank name or an address the Inbox would refuse is left out instead of costing the whole
+// submission a 400. Never forward the visitor's IP address or user agent in `payload`.
 
-export interface InboxSubmission {
-  form_type: string;
-  submitter_email?: string;
-  submitter_name?: string;
-  priority?: "normal" | "high";
-  payload: Record<string, unknown>;
-}
+export type { InboxSubmission };
 
 export interface InboxPostInput {
   formType: string;
-  submitterEmail: string;
-  submitterName: string;
-  priority?: "normal" | "high";
+  submitterEmail?: string;
+  submitterName?: string;
+  priority?: InboxPriority;
   payload: Record<string, unknown>;
 }
 
@@ -40,13 +38,13 @@ export async function postToInbox(input: InboxPostInput): Promise<InboxResult> {
     return { ok: true, detail: "dev-log" };
   }
 
-  const submission: InboxSubmission = {
+  const submission: InboxSubmission = toInboxContract({
     form_type: input.formType,
     submitter_email: input.submitterEmail,
     submitter_name: input.submitterName,
     priority: input.priority ?? "normal",
     payload: input.payload,
-  };
+  });
 
   const rawBody = JSON.stringify(submission);
   const timestamp = Math.floor(Date.now() / 1000).toString();
