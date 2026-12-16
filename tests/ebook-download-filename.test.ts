@@ -2,21 +2,28 @@ import { describe, expect, it, vi } from "vitest";
 import { DOWNLOAD_FILENAMES, downloadFilename } from "@/lib/ebook-files";
 
 /**
- * The slug is the URL and the download_log key; the filename is what the visitor's Downloads
- * folder shows. Until 2026-12-15 the route saved the 3-page guide as "foundations-3-page.pdf",
- * which said nothing about what it was. These tests pin the two apart: the file on disk and the
- * log row keep the slug, the Content-Disposition carries the descriptive name, and the
- * Cloudinary redirects and the 404 path are unchanged.
+ * Two things are pinned here.
+ *
+ * 1. `downloadFilename` (lib/ebook-files.ts): the slug is the URL and the download_log key; the
+ *    filename is what the visitor's Downloads folder shows. The map is unchanged and unused by
+ *    the route today, and is used again when the guides return.
+ *
+ * 2. The route itself: since 2026-12-15 the free guides are offline for a rebuild to the course's
+ *    review standard (plans/22-ebooks-rubric-review.md). Every slug, local, Cloudinary-hosted or
+ *    unknown, answers 404 with a plain HTML page. No PDF bytes, no redirect to Cloudinary, no
+ *    download logged, nothing read from disk, nothing fetched.
  */
 
 const logDownload = vi.fn(async () => {});
 const readFile = vi.fn<(path: unknown) => Promise<Buffer>>(async () => Buffer.from("%PDF-1.4 test"));
+const fetchSpy = vi.fn();
+
+vi.stubGlobal("fetch", fetchSpy);
 
 vi.mock("next/headers", () => ({
   headers: async () => new Headers({ "user-agent": "vitest" }),
 }));
 
-// `after` runs its callback once the response is sent; running it inline is enough here.
 vi.mock("next/server", () => ({
   after: (fn: () => unknown) => {
     void fn();
@@ -32,9 +39,11 @@ const { GET } = await import("@/app/ebook/[slug]/route");
 type RouteRequest = Parameters<typeof GET>[0];
 
 function get(slug: string) {
-  const req = new Request(`https://fda.witus.online/ebook/${slug}`) as unknown as RouteRequest;
+  const req = new Request(`https://fdac.witus.online/ebook/${slug}`) as unknown as RouteRequest;
   return GET(req, { params: Promise.resolve({ slug }) });
 }
+
+const OFFLINE = /offline while it is rebuilt/;
 
 describe("downloadFilename", () => {
   it("names the 3-page guide after the product and the document", () => {
@@ -54,38 +63,71 @@ describe("downloadFilename", () => {
   });
 });
 
-describe("GET /ebook/[slug]", () => {
-  it("serves the local PDF inline under the descriptive filename", async () => {
-    const res = await get("foundations-3-page");
+describe("GET /ebook/[slug] while the guides are offline", () => {
+  const slugs = [
+    ["the local 3-page guide", "foundations-3-page"],
+    ["the Cloudinary-hosted preview ebook", "foundations-preview-ebook"],
+    ["the Cloudinary-hosted assessment kit", "baseline-assessment-kit"],
+    ["an unknown slug", "not-a-material"],
+  ] as const;
 
-    expect(res.status).toBe(200);
-    expect(res.headers.get("Content-Type")).toBe("application/pdf");
-    expect(res.headers.get("Content-Disposition")).toBe(
-      'inline; filename="read-your-body-data-foundations-3-page-guide.pdf"',
-    );
+  for (const [label, slug] of slugs) {
+    it(`answers 404 with the offline HTML page for ${label}`, async () => {
+      const res = await get(slug);
+      const body = await res.text();
+
+      expect(res.status).toBe(404);
+      expect(res.headers.get("Content-Type")).toBe("text/html; charset=utf-8");
+      expect(res.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
+      expect(body).toMatch(/^<!doctype html>/i);
+      expect(body).toMatch(OFFLINE);
+      expect(body).toMatch(/href="\/"/);
+      expect(body).toMatch(/href="\/#join-waitlist"/);
+    });
+
+    it(`sends no PDF, no redirect and no Cloudinary link for ${label}`, async () => {
+      const res = await get(slug);
+      const body = await res.text();
+
+      expect(res.status).not.toBe(200);
+      expect(res.status).not.toBe(302);
+      expect(res.headers.get("Location")).toBeNull();
+      expect(res.headers.get("Content-Disposition")).toBeNull();
+      expect(body.startsWith("%PDF")).toBe(false);
+      expect(body).not.toMatch(/cloudinary/i);
+      expect(body).not.toMatch(/\.pdf/);
+    });
+  }
+
+  it("names the guide the visitor asked for, never the raw slug", async () => {
+    const body = await (await get("foundations-3-page")).text();
+    expect(body).toContain("The Quick-Start Guide");
+    expect(body).not.toContain("foundations-3-page");
+
+    const unknown = await (await get("<script>alert(1)</script>")).text();
+    expect(unknown).toContain("This guide");
+    expect(unknown).not.toContain("<script>");
   });
 
-  it("keeps the slug for the file on disk and for the download log", async () => {
+  it("does not read the disk, log a download that did not happen, or fetch anything", async () => {
     readFile.mockClear();
     logDownload.mockClear();
+    fetchSpy.mockClear();
 
-    await get("foundations-3-page");
+    for (const [, slug] of slugs) {
+      await get(slug);
+    }
 
-    expect(readFile).toHaveBeenCalledTimes(1);
-    expect(String(readFile.mock.calls[0][0])).toMatch(/foundations-3-page\.pdf$/);
-    expect(logDownload).toHaveBeenCalledWith(expect.objectContaining({ slug: "foundations-3-page" }));
+    expect(readFile).not.toHaveBeenCalled();
+    expect(logDownload).not.toHaveBeenCalled();
+    expect(fetchSpy).not.toHaveBeenCalled();
   });
 
-  it("still redirects the Cloudinary-hosted materials", async () => {
-    const res = await get("foundations-preview-ebook");
-
-    expect(res.status).toBe(302);
-    expect(res.headers.get("Location")).toMatch(/^https:\/\/res\.cloudinary\.com\/.+\/foundations-preview-ebook\.pdf$/);
-  });
-
-  it("still answers 404 for an unknown slug", async () => {
-    const res = await get("not-a-material");
-
-    expect(res.status).toBe(404);
+  it("loads no external asset on the offline page", async () => {
+    const body = await (await get("baseline-assessment-kit")).text();
+    expect(body).not.toMatch(/<script/i);
+    expect(body).not.toMatch(/<link/i);
+    expect(body).not.toMatch(/src=/i);
+    expect(body).not.toMatch(/https?:\/\//);
   });
 });
