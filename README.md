@@ -43,7 +43,7 @@ elsewhere. Operated by B4C LLC. Built by
 |---|---|
 | `/` | Landing page — Hero, course overview, 5-week curriculum, specialization, testimonial slot, lead form, FAQ |
 | `/thanks` | Post-submit success — links to the free guide (no token, same public URL as the landing page) |
-| `/ebook/[slug]` | **Public, unauthenticated.** Logs the download to `download_log`, then streams the local PDF or redirects to the Cloudinary-hosted one. `noindex`, but not access-controlled |
+| `/ebook/[slug]` | **Public, unauthenticated.** Logs the download to `download_log`, then streams the local PDF or redirects to the Cloudinary-hosted one. The local PDF is served inline under the filename in `lib/ebook-files.ts` (the 3-page guide saves as `read-your-body-data-foundations-3-page-guide.pdf`; the slug stays the URL and the log key). `noindex`, but not access-controlled |
 | `/api/health` | Uptime probe: `select 1` against Postgres. `GET` and `HEAD`, public, never cached |
 
 ## Quick start
@@ -197,6 +197,7 @@ lib/
                                       downloads are deliberately free and ungated now. Keep or
                                       delete, but do not assume it protects anything.
   ebook-doc.tsx                      @react-pdf/renderer document for the 3-page guide
+  ebook-files.ts                     download filename per slug (what the Downloads folder shows)
   sentry-scrub.ts                    beforeSend scrubber (PII, tokens, bodies, headers)
   analytics/
     posthog-provider.tsx             ecosystem copy — DO NOT EDIT (conformance-audited)
