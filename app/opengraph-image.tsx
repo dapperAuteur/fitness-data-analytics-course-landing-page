@@ -61,7 +61,7 @@ export default function OpengraphImage() {
           }}
         >
           <span>Brand Anthony McDonald · B4C LLC</span>
-          <span>Get the free 3-page guide →</span>
+          <span>Get an email when enrollment opens →</span>
         </div>
       </div>
     ),

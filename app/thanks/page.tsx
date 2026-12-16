@@ -1,7 +1,5 @@
 import Link from "next/link";
 
-const FREE_GUIDE_URL = "/ebook/foundations-3-page";
-
 export default async function ThanksPage({
   searchParams,
 }: {
@@ -23,23 +21,9 @@ export default async function ThanksPage({
           Thanks{email ? `, ${email}` : ""}.
         </h1>
         <p className="mt-4 text-lg text-slate-700">
-          We will email you when course enrollment opens for the next cohort. No other emails, ever.
+          We will email you when course enrollment opens for the next cohort, and when the free
+          guides are back from their rebuild. No other emails, ever.
         </p>
-        <div className="mt-8 rounded-2xl border border-cyan-100 bg-cyan-50 p-6">
-          <p className="text-sm font-semibold text-cyan-900">
-            Did you grab the free guide yet?
-          </p>
-          <p className="mt-1 text-sm text-slate-700">
-            The 3-page foundations guide is a separate download. No email needed.
-          </p>
-          <Link
-            href={FREE_GUIDE_URL}
-            prefetch={false}
-            className="mt-4 inline-flex min-h-11 items-center justify-center rounded-lg bg-cyan-600 px-6 py-3 text-base font-semibold text-white shadow-sm transition hover:bg-cyan-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-600"
-          >
-            Download the free guide (PDF)
-          </Link>
-        </div>
         <p className="mt-6 text-sm text-slate-600">
           Browse the rest of the ecosystem:{" "}
           <Link
