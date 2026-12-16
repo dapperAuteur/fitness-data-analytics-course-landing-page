@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { NextRequest } from "next/server";
 import { after } from "next/server";
 import { logDownload } from "@/lib/db-safe";
+import { downloadFilename } from "@/lib/ebook-files";
 
 const EBOOK_ROOT = join(process.cwd(), "app", "ebooks");
 
@@ -56,7 +57,8 @@ export async function GET(
     status: 200,
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": `inline; filename="${slug}.pdf"`,
+      // Shown in the browser, and saved under a name that says what it is (lib/ebook-files.ts).
+      "Content-Disposition": `inline; filename="${downloadFilename(slug)}"`,
       "Cache-Control": "private, no-store",
       "X-Robots-Tag": "noindex, nofollow",
       "Content-Length": String(pdf.length),
