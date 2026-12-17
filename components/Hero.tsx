@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { Activity, BookOpen, Clock, Heart, Star, Target, Users, Zap } from "lucide-react";
+import { Activity, BookOpen, Clock, Heart, Star, Target, Zap } from "lucide-react";
 
 export function Hero() {
   return (
@@ -29,7 +28,7 @@ export function Hero() {
               {[
                 { icon: Clock, label: "5-Week Audio Course" },
                 { icon: BookOpen, label: "Backed by Verified Research" },
-                { icon: Users, label: "Free Downloads, No Email" },
+                { icon: Activity, label: "Built on Your Own Tracker Data" },
               ].map(({ icon: Icon, label }) => (
                 <li
                   key={label}
@@ -40,17 +39,12 @@ export function Hero() {
                 </li>
               ))}
             </ul>
+            {/* The free-guide CTA is out while the guides are rebuilt (2026-12-15); it returns
+                with them. Until then the one call to action is the enrollment list. */}
             <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-              <Link
-                href="/ebook/foundations-3-page"
-                prefetch={false}
-                className="inline-flex min-h-11 items-center justify-center rounded-lg bg-white px-6 py-3 text-base font-semibold text-cyan-700 shadow-sm transition hover:bg-cyan-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-              >
-                Download the free guide
-              </Link>
               <a
                 href="#join-waitlist"
-                className="inline-flex min-h-11 items-center justify-center rounded-lg bg-cyan-900/70 px-6 py-3 text-base font-semibold text-white ring-1 ring-cyan-200/50 transition hover:bg-cyan-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="inline-flex min-h-11 items-center justify-center rounded-lg bg-white px-6 py-3 text-base font-semibold text-cyan-700 shadow-sm transition hover:bg-cyan-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
                 Notify me when enrollment opens
               </a>

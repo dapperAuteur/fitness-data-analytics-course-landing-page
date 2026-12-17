@@ -6,10 +6,9 @@ import Link from "next/link";
  * site's shell (witus docs/shared-ui-ux-dx.md, "Error pages keep the app shell"). This site has no
  * accounts, so there is no Sign in control.
  */
-const NAV_LINKS = [
-  { href: "/#join-waitlist", label: "Notify me" },
-  { href: "/ebook/foundations-3-page", label: "Free 3-page guide", prefetch: false },
-] as const;
+// The "Free 3-page guide" link comes back when the guides pass their review (offline since
+// 2026-12-15, see app/ebook/[slug]/route.ts).
+const NAV_LINKS = [{ href: "/#join-waitlist", label: "Notify me" }] as const;
 
 const navLinkClasses =
   "inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-slate-700 hover:text-cyan-800 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-600";
@@ -27,12 +26,7 @@ export function SiteHeader() {
         </Link>
         <nav aria-label="Site" className="-mx-3 flex flex-wrap items-center">
           {NAV_LINKS.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              prefetch={"prefetch" in link ? link.prefetch : undefined}
-              className={navLinkClasses}
-            >
+            <Link key={link.href} href={link.href} className={navLinkClasses}>
               {link.label}
             </Link>
           ))}

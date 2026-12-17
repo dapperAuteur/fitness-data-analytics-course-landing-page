@@ -31,7 +31,7 @@ elsewhere. Operated by B4C LLC. Built by
 | Database | Neon Postgres via Drizzle ORM |
 | Bot gate | Google reCAPTCHA v3 (server-verify, score ≥ 0.5) |
 | Inter-app messaging | HMAC-SHA256 signed webhook to inbox.witus.online |
-| Ebook delivery | `@react-pdf/renderer` build-time PDF, served publicly and logged per download |
+| Ebook delivery | **Offline since 2026-12-15** while the guides are rebuilt to the course review standard. `@react-pdf/renderer` still generates the 3-page PDF at build time; the route serves an offline page instead |
 | Error monitoring | Better Stack, ingested via `@sentry/nextjs` (opt-in: inert without a DSN) |
 | Product analytics | PostHog via `posthog-js`, anonymous and proxied through `/ingest` (opt-in: inert without a key) |
 | Tests | Vitest (`npm test`) |
@@ -42,8 +42,8 @@ elsewhere. Operated by B4C LLC. Built by
 | Route | Description |
 |---|---|
 | `/` | Landing page — Hero, course overview, 5-week curriculum, specialization, testimonial slot, lead form, FAQ |
-| `/thanks` | Post-submit success — links to the free guide (no token, same public URL as the landing page) |
-| `/ebook/[slug]` | **Public, unauthenticated.** Logs the download to `download_log`, then streams the local PDF or redirects to the Cloudinary-hosted one. The local PDF is served inline under the filename in `lib/ebook-files.ts` (the 3-page guide saves as `read-your-body-data-foundations-3-page-guide.pdf`; the slug stays the URL and the log key). `noindex`, but not access-controlled |
+| `/thanks` | Post-submit success. Says the list is emailed when enrollment opens and when the free guides are back; no download link while the guides are offline |
+| `/ebook/[slug]` | **Offline (404) for every slug since 2026-12-15.** Answers a small plain HTML page: the guide is offline while it is rebuilt to the course review standard and returns when it passes. No PDF is streamed, no download is logged, nothing is fetched from Cloudinary. The delivery code it replaced (log to `download_log`, stream the local PDF under the filename in `lib/ebook-files.ts`, or redirect to Cloudinary) is in git history at `3e835f9` and returns with the guides |
 | `/api/health` | Uptime probe: `select 1` against Postgres. `GET` and `HEAD`, public, never cached |
 
 ## Quick start
@@ -174,8 +174,8 @@ app/
   layout.tsx, page.tsx               root layout + landing page (Server Components)
   global-error.tsx                   root error boundary; reports the crash, offers retry
   actions.ts                         "use server" lead-submit action
-  thanks/page.tsx                    post-submit page (reads ?email + ?download)
-  ebook/[slug]/route.ts              public download: log to download_log + PDF stream/redirect
+  thanks/page.tsx                    post-submit page (reads ?email); no download link while the guides are offline
+  ebook/[slug]/route.ts              offline page (404) for every slug since 2026-12-15; delivery code in git history (3e835f9)
   api/health/route.ts                uptime probe: select 1, no PII, no vendor calls
   ebooks/                            generated PDFs (gitignored; built by scripts/build-ebook.tsx)
   opengraph-image.tsx, twitter-image.tsx  dynamic 1200x630 OG via next/og

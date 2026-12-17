@@ -13,19 +13,19 @@ const faqs = [
   },
   {
     q: "Are the claims backed by real research?",
-    a: "Yes, and we show our work. Every claim is tied to a peer-reviewed study you can open and read. During the build we even corrected three mis-attributed citations and cut two claims that no real study supported. Download the Foundations Preview Ebook to see the references.",
+    a: "Yes, and we show our work. Every claim in the course is tied to a peer-reviewed study you can open and read. During the build we corrected three mis-attributed citations and cut two claims that no real study supported. The free guides are held to the same standard: a review on 2026-12-15 found that two of them misstated the papers they cited, so all three are offline until they are rebuilt and pass.",
   },
   {
     q: "Is this medical advice?",
     a: "No. The course is educational content for healthy adults learning to read their own metrics. It is not a substitute for advice from a qualified medical professional.",
   },
   {
-    q: "Do I need to give my email to download the free guides?",
-    a: "No. You can download every free guide directly from this page with no signup. The contact form is only for people who want an email when enrollment opens.",
+    q: "Where are the free guides?",
+    a: "Offline for a rebuild. The Quick-Start Guide, the Foundations Preview Ebook and the Baseline Assessment Kit return when every claim in them is traced to the source it cites. The contact form is for people who want an email when enrollment opens and when the guides are back; it is not required for anything else on this page.",
   },
   {
     q: "What is the refund policy?",
-    a: "All course sales are final. Read the breakdown, download the free guides, and ask any pre-purchase questions before you enroll.",
+    a: "All course sales are final. Read the week-by-week breakdown and ask any pre-purchase questions before you enroll.",
   },
 ];
 

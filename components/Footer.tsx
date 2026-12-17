@@ -76,11 +76,6 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/ebook/foundations-3-page" prefetch={false} className={linkClasses}>
-                  Free 3-page guide
-                </Link>
-              </li>
-              <li>
                 <Link href="/#join-waitlist" className={linkClasses}>
                   Notify me
                 </Link>

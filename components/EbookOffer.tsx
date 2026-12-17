@@ -1,13 +1,13 @@
-import Link from "next/link";
-import { Bell, Download } from "lucide-react";
+import { Bell, BookOpen } from "lucide-react";
 import type { ReactNode } from "react";
 
-const FREE_DOWNLOADS = [
-  { slug: "foundations-3-page", title: "Quick-Start Guide", note: "3 pages, the four numbers and what they mean" },
-  { slug: "foundations-preview-ebook", title: "Foundations Preview Ebook", note: "The full preview, with the research behind each metric" },
-  { slug: "baseline-assessment-kit", title: "Baseline Assessment Kit", note: "A workbook to track your first week" },
-];
-
+/**
+ * The sign-up block. Until 2026-12-15 it also listed three free downloads (the Quick-Start Guide,
+ * the Foundations Preview Ebook and the Baseline Assessment Kit). A review against the course's
+ * rubric (plans/22-ebooks-rubric-review.md) found the first two misstate the papers they cite, so
+ * all three are offline while they are rebuilt, and the download cards are replaced by this
+ * notice. The slugs and titles live in app/ebook/[slug]/route.ts for the rebuild.
+ */
 export function EbookOffer({ children }: { children: ReactNode }) {
   return (
     <section
@@ -19,33 +19,20 @@ export function EbookOffer({ children }: { children: ReactNode }) {
         <div className="grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:items-start">
           <div>
             <p className="inline-flex items-center gap-2 rounded-full bg-cyan-900/60 px-3 py-1 text-sm font-medium ring-1 ring-cyan-300/40">
-              <Download className="h-4 w-4" aria-hidden="true" />
-              Free downloads, no email
+              <BookOpen className="h-4 w-4" aria-hidden="true" />
+              Free guides: back after review
             </p>
             <h2 id="ebook-heading" className="mt-4 text-3xl font-bold sm:text-4xl">
-              Two ways to start
+              The free guides are being rebuilt
             </h2>
             <p className="mt-4 text-lg text-cyan-50">
-              Download any of these directly. No signup. The contact form on the right is only for
-              people who want an email when enrollment opens.
+              The Quick-Start Guide, the Foundations Preview Ebook and the Baseline Assessment Kit
+              are offline while we rebuild them to the course&apos;s review standard: every claim
+              traced to the source it cites. They return when they pass.
             </p>
-            <ul className="mt-6 space-y-3">
-              {FREE_DOWNLOADS.map((d) => (
-                <li key={d.slug}>
-                  <Link
-                    href={`/ebook/${d.slug}`}
-                    prefetch={false}
-                    className="flex min-h-11 items-center gap-3 rounded-lg bg-white px-4 py-3 text-cyan-800 shadow-sm transition hover:bg-cyan-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                  >
-                    <Download className="h-5 w-5 shrink-0" aria-hidden="true" />
-                    <span className="text-left">
-                      <span className="block text-base font-semibold">{d.title}</span>
-                      <span className="block text-xs text-cyan-700">{d.note}</span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <p className="mt-4 text-lg text-cyan-50">
+              Join the list and we will tell you when they are back, and when enrollment opens.
+            </p>
           </div>
 
           <div className="rounded-3xl bg-white p-6 text-slate-900 shadow-2xl sm:p-8">
@@ -54,8 +41,8 @@ export function EbookOffer({ children }: { children: ReactNode }) {
               Course enrollment notifications
             </p>
             <p className="mt-3 text-sm text-slate-700">
-              Want an email when enrollment opens? Add your details below. We will only email about
-              the course, never share your data.
+              Want an email when enrollment opens and when the free guides return? Add your details
+              below. We will only email about the course, never share your data.
             </p>
             <div className="mt-6">{children}</div>
           </div>
